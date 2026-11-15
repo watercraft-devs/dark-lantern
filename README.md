@@ -19,7 +19,11 @@ NO dependency on `systemd`, init system agnostic.
 It uses `Unbound` and `NetworkManager` only.
 
 
+## Get Dependencies
 
+```sh
+sudo apt install unbound
+```
 
 
 ## Usage
