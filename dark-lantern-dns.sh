@@ -54,6 +54,9 @@ EOF
 
 	if getent hosts deb.devuan.org > /dev/null; then
 		printf "\n\n\nDark Lantern: [Cloud9] Encrypted DNS enabled.\n\n\n"
+		sudo update-rc.d unbound defaults
+		sudo rm -f /etc/resolv.conf
+		printf 'nameserver 127.0.0.1\noptions edns0 trust-ad\n' | sudo tee /etc/resolv.conf
 	else
 		printf "Dark Lantern: failed to enable encrypred DNS (port 853 may be blocked). Reverting to backup DNS settings\n\n\n"
 		disable_dark_lantern 
@@ -71,8 +74,10 @@ disable_dark_lantern() {
 }
 
 dark-lantern-status() {
-	if [ -e "$UNBOUND_CONF" ] && grep -qx 'nameserver 127.0.0.1' /etc/resolv.conf; then
-        	echo "enabled"
+	if [ -e "$UNBOUND_CONF" ] && 
+		grep -qx 'nameserver 127.0.0.1' /etc/resolv.conf &&
+		pidof unbound >/dev/null; then
+	        	echo "enabled"
     	else
         	echo "disabled"
     	fi
